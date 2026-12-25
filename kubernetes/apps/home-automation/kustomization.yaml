@@ -9,4 +9,5 @@ resources:
   - mosquitto/ks.yaml
   - music-assistant/ks.yaml
   - piper/ks.yaml
+  - valetudo-external-service/ks.yaml
   - whisper/ks.yaml
