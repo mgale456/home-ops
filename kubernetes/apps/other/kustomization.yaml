@@ -5,5 +5,4 @@ resources:
   - authelia/ksfirst.yaml
   - authelia/ks.yaml
   - filebrowser/ks.yaml
-  - home-assistant/ks.yaml
   - homepage/ks.yaml
