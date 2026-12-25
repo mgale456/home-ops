@@ -60,3 +60,8 @@ spec:
     #       namespace: envoy-gateway
     #   hostnames:
     #     - longhorn.${DOMAIN_0}
+
+    metrics:
+      serviceMonitor:
+        # -- Setting that allows the creation of a Prometheus ServiceMonitor resource for Longhorn Manager components.
+        enabled: true
