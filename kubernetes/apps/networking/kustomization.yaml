@@ -4,3 +4,4 @@ resources:
   - blocky/ks.yaml
   - envoy-gateway/ks.yaml
   - cloudflareddns/ks.yaml
+  - wg-easy/ks.yaml
