@@ -41,7 +41,7 @@ spec:
         enableFeatures:
           - memory-snapshot-on-shutdown
         # Prometheus metrics retention time in PV
-        retention: 14d
+        retention: 40d
         retentionSize: 50GB
         # External labels to add to any time series or
         # alerts when communicating with external systems
@@ -50,18 +50,21 @@ spec:
           env: prod
         # High availability
         replicas: 1
+        nodeSelector:
+          kubernetes.io/hostname: k8s-worker-2
         resources:
           requests:
             cpu: 75m
             memory: 500Mi
           limits:
             memory: 2000Mi
-        # storageSpec:
-        #   volumeClaimTemplate:
-        #     spec:
-        #       resources:
-        #         requests:
-        #           storage: 60Gi
+        storageSpec:
+          volumeClaimTemplate:
+            spec:
+              storageClassName: openebs-hostpath
+              resources:
+                requests:
+                  storage: 75Gi
 
     prometheus-node-exporter:
       fullnameOverride: node-exporter
