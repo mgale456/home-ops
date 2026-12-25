@@ -31,7 +31,7 @@ spec:
     TZ: ${TZ}
     workload:
       main:
-        replicas: 1
+        replicas: 1 # included to easily scale down
     service:
       main:
         type: LoadBalancer
@@ -55,7 +55,7 @@ spec:
       config:
         enabled: true
         data:
-          mosquitto.conf: |
+          mosquitto.conf: | # included because I don't want this changing out from under me
             listener {{ .Values.service.main.ports.main.targetPort }}
             {{- if .Values.websockets.enabled }}
             listener {{ .Values.service.websockets.ports.websockets.targetPort }}
