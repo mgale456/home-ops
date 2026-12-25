@@ -6,7 +6,7 @@ metadata:
 spec:
   parentRefs:
     - name: envoy-internal
-      namespace: envoy
+      namespace: envoy-gateway
       sectionName: https
   hostnames:
     - "homepage.${INGRESS_URL}"

@@ -13,7 +13,7 @@ metadata:
 spec:
   parentRefs:
     - name: envoy-external
-      namespace: envoy
+      namespace: envoy-gateway
       sectionName: https
   hostnames:
     - "filebrowser.${INGRESS_URL}"

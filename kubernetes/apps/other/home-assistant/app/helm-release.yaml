@@ -67,7 +67,7 @@ spec:
               dns-resolver: "tcp://blocky-dns.blocky.svc.cluster.local:53"
         parentRefs:
           - name: envoy-internal
-            namespace: envoy
+            namespace: envoy-gateway
             sectionName: https
         hostnames:
           - home-assistant.${DOMAIN_0}
@@ -79,7 +79,7 @@ spec:
         kind: HTTPRoute
         parentRefs:
           - name: envoy-internal
-            namespace: envoy
+            namespace: envoy-gateway
             sectionName: https
 
         hostnames:

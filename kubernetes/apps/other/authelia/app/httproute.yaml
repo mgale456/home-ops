@@ -18,7 +18,7 @@ metadata:
 spec:
   parentRefs:
     - name: envoy-external
-      namespace: envoy
+      namespace: envoy-gateway
       sectionName: https
   hostnames:
     - "auth.${INGRESS_URL}"
