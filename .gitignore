@@ -1,0 +1,14 @@
+# Clustertool
+/clustertool
+/clustertool.exe
+# Secrets
+age.agekey
+*.pub
+*.key
+*.decrypted~*.yaml
+# Kubernetes
+kubeconfig
+talosconfig
+
+*kdev4*
+HOW_TO.md
