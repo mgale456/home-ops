@@ -5,9 +5,8 @@ metadata:
   namespace: flux-system
 spec:
   interval: 10m
-  path: clusters/main/kubernetes/apps/whisper/app
+  path: kubernetes/apps/home-automation/whisper/app
   prune: true
   sourceRef:
     kind: GitRepository
     name: cluster
-
