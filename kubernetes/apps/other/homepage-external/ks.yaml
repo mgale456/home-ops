@@ -5,7 +5,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 10m
-  path: clusters/main/kubernetes/apps/homepage-external/app
+  path: kubernetes/apps/other/homepage-external/app
   prune: true
   sourceRef:
     kind: GitRepository

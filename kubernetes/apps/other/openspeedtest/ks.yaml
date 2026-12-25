@@ -5,9 +5,8 @@ metadata:
   namespace: flux-system
 spec:
   interval: 10m
-  path: clusters/main/kubernetes/apps/openspeedtest/app
+  path: kubernetes/apps/other/openspeedtest/app
   prune: true
   sourceRef:
     kind: GitRepository
     name: cluster
-
