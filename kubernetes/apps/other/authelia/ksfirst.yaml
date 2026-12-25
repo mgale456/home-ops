@@ -6,7 +6,7 @@ metadata:
 spec:
   targetNamespace: authelia
   interval: 10m
-  path: clusters/main/kubernetes/apps/authelia/files
+  path: kubernetes/apps/other/authelia/files
   prune: true
   sourceRef:
     kind: GitRepository

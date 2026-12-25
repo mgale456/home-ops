@@ -6,7 +6,7 @@ metadata:
 spec:
   targetNamespace: authelia
   interval: 10m
-  path: clusters/main/kubernetes/apps/authelia/app
+  path: kubernetes/apps/other/authelia/app
   prune: true
   dependsOn:
     - name: authelia-first
