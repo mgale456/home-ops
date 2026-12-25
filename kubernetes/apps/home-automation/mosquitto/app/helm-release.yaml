@@ -104,3 +104,7 @@ spec:
         subPath: "mosquitto.conf"
         type: configmap
         objectName: config
+      varlog: # startup error: Error: Unable to open log file /var/log/mosquitto/mosquitto.log for writing.
+        enabled: true
+        mountPath: "/var/log/mosquitto"
+        type: emptyDir
