@@ -63,7 +63,7 @@ spec:
           recovery:
             credentials: mys3
             pitrTarget:
-              time: 2026-12-24T17:48:10Z
+              time: 2026-12-24T18:28:10Z
     credentials:
       mys3:
         type: s3
