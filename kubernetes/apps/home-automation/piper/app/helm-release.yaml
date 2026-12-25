@@ -54,7 +54,7 @@ spec:
             url: tcp://${PIPER_IP}:10200
         parentRefs:
           - name: envoy-internal
-            namespace: envoy
+            namespace: envoy-gateway
             sectionName: https
         hostnames:
           - piper.${DOMAIN_0}

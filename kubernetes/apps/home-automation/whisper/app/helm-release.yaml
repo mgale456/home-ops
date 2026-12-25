@@ -54,7 +54,7 @@ spec:
             url: tcp://${WHISPER_IP}:10300
         parentRefs:
           - name: envoy-internal
-            namespace: envoy
+            namespace: envoy-gateway
             sectionName: https
         hostnames:
           - whisper.${DOMAIN_0}

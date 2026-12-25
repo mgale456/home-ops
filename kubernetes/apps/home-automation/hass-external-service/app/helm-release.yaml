@@ -34,7 +34,7 @@ spec:
         kind: HTTPRoute
         parentRefs:
           - name: envoy-internal
-            namespace: envoy
+            namespace: envoy-gateway
             sectionName: https
         hostnames:
           - hass.${DOMAIN_0}

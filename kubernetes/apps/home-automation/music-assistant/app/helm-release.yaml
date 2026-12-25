@@ -95,7 +95,7 @@ spec:
           gethomepage.dev/description: Music Streamer Supporting Many Sources and Outputs
         parentRefs:
           - name: envoy-internal
-            namespace: envoy
+            namespace: envoy-gateway
             sectionName: https
         hostnames:
           - music-assistant.${DOMAIN_0}

@@ -52,7 +52,7 @@ spec:
           gethomepage.dev/description: Used for browser access to cameras
         parentRefs:
           - name: envoy-internal
-            namespace: envoy
+            namespace: envoy-gateway
             sectionName: https
         hostnames:
           - firefox.${DOMAIN_0}
