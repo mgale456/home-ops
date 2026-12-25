@@ -1,0 +1,270 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: homepage
+  namespace: homepage
+spec:
+  interval: 15m
+  chart:
+    spec:
+      chart: homepage
+      version: 15.5.0
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+      interval: 15m
+  timeout: 20m
+  maxHistory: 3
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  uninstall:
+    keepHistory: false
+  values:
+    TZ: ${TZ}
+    podOptions:
+      hostUsers: true
+    persistence:
+      config:
+        type: emptyDir
+    workload:
+      main:
+        podSpec:
+          automountServiceAccountToken: true
+          containers:
+            main:
+              env:
+                # Set this to your host (example: home.mydomain.com)
+                HOMEPAGE_ALLOWED_HOSTS: "homepage.${INGRESS_URL}"
+          initContainers:
+            init-config:
+              enabled: false
+    configmap:
+      config:
+        enabled: true
+        data:
+          custom.js: ""
+          custom.css: ""
+          kubernetes.yaml: |
+            mode: cluster
+            ingress: true
+            gateway: true
+          settings.yaml: |
+            ---
+            # For configuration options and examples, please see:
+            # https://gethomepage.dev/latest/configs/settings
+
+            instanceName: internal
+
+            providers:
+              openweathermap: openweathermapapikey
+              weatherapi: weatherapiapikey
+              longhorn:
+                #username: "longhorn-username" # optional
+                #password: "very-secret-longhorn-password" # optional
+                url: http://longhorn-backend.longhorn-system.svc.cluster.local:9500
+
+            useEqualHeights: true
+
+            layout:
+              - Home Automation:
+                  icon: mdi-home
+                  style: row
+                  columns: 3
+              - Tools:
+                  icon: mdi-tools
+                  style: row
+                  columns: 2
+              - Default:
+                  style: row
+                  columns: 3
+          widgets.yaml: |
+            ---
+            # For configuration options and examples, please see:
+            # https://gethomepage.dev/latest/configs/widgets
+
+            #- resources:
+            #    cpu: true
+            #    memory: true
+            #    disk: /
+
+            - kubernetes:
+                cluster:
+                  # Shows cluster-wide statistics
+                  show: false
+                  # Shows the aggregate CPU stats
+                  cpu: true
+                  # Shows the aggregate memory stats
+                  memory: true
+                  # Shows a custom label
+                  showLabel: true
+                  label: "cluster"
+                nodes:
+                  # Shows node-specific statistics
+                  show: true
+                  # Shows the CPU for each node
+                  cpu: true
+                  # Shows the memory for each node
+                  memory: true
+                  # Shows the label, which is always the node name
+                  showLabel: true
+
+            - search:
+                provider: duckduckgo
+                target: _blank
+
+          services.yaml: |
+            ---
+            # For configuration options and examples, please see:
+            # https://gethomepage.dev/latest/configs/services
+            #
+
+            - Default:
+                - Longhorn:
+                    href: http://${LONGHORN_IP}
+                    description: A k8s Container Storage Interface (CSI)
+                    icon: sh-rancher-longhorn-light
+                    #siteMonitor: http://${LONGHORN_IP}
+                    app: longhorn
+                    namespace: longhorn-system
+                    podSelector: ""
+                - TrueNAS Scale:
+                    href: https://truenas.${INGRESS_URL}
+                    description: Networked Attached Storage Appliance OS
+                    icon: "https://truenas.${INGRESS_URL}/ui/assets/images/truenas_scale_ondark_favicon.png"
+                    ping: ${TRUENAS_EXTERNAL_IP}
+                    widget:
+                      type: truenas
+                      url: http://${TRUENAS_EXTERNAL_IP}:81
+                      key: ${TRUENAS_API_KEY} # not required if using username / password
+                      enablePools: "true" # optional, defaults to false
+                      nasType: scale # def
+            - Tools:
+                - Cinny:
+                    href: https://app.cinny.in/login/${DOMAIN_0}
+                    description: Matrix client for voice and text chat
+                    icon: https://cinny.in/assets/favicon-16x16.png
+                    widget:
+                      type: prometheusmetric
+                      url: http://prometheus-operated.kube-prometheus-stack.svc.cluster.local:9090
+                      refreshInterval: 10000 # optional - in milliseconds, defaults to 10s
+                      metrics:
+                        - label: Live Chatters
+                          query: livekit_participant_total
+
+          bookmarks.yaml: |
+            ---
+            # For configuration options and examples, please see:
+            # https://gethomepage.dev/latest/configs/bookmarks
+
+            - Michael:
+                - Cluster Repo:
+                    - abbr: GH
+                      href: https://github.com/mgale456/ClusterTesting
+                      icon: https://github.githubassets.com/favicons/favicon-dark.svg
+                - Gmail:
+                    - abbr: GM
+                      href: https://mail.google.com/mail/u/0/#inbox
+                      icon: https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico
+                - Homepage docs:
+                    - abbr: HP
+                      href: https://gethomepage.dev/configs/
+                      icon: https://gethomepage.dev/assets/favicon.ico
+                - TP Link Router:
+                    - abbr: TP
+                      href: http://tplinkwifi.net
+                      icon: https://static.tp-link.com/assets/images/icon/favicon-152px.png
+
+            - Finance:
+                - UW Credit Union:
+                    - abbr: UWCU
+                      href: https://www.uwcu.org/
+                      icon: https://www.uwcu.org/ui/www/assets/favicon/apple-touch-icon.png
+                - Banano:
+                    - abbr: BAN
+                      href: https://creeper.banano.cc/account/ban_3szzs3sfn3ar4w1xa7n3u6jp9d9wezzz4ydez1yy8ux85epryp7mux9rbsou
+                      #description: Online Banano wallet
+                      icon: https://banano.cc/icon.svg
+
+            - TrueCharts:
+                - TrueCharts:
+                  - abbr: TC
+                    icon: https://truecharts.org/svg/favicon.svg
+                    href: https://truecharts.org/truetech/truecharts/charts/stable/frigate/
+                    description: "TrueCharts Website"
+                - TrueCharts Github:
+                  - abbr: GH
+                    icon: https://github.githubassets.com/favicons/favicon-dark.svg
+                    href: https://github.com/trueforge-org/truecharts/tree/master/charts/stable
+                    description: "TrueCharts GitHub"
+                - MrPuffin's Cluster Repo:
+                  - abbr: GH
+                    href: https://github.com/PrivatePuffin/cluster
+                    icon: https://github.githubassets.com/favicons/favicon-dark.svg
+                    description: "Cluster Repo"
+                - ContainerForge Github:
+                  - abbr: GH
+                    icon: https://github.githubassets.com/favicons/favicon-dark.svg
+                    href: https://github.com/trueforge-org/containerforge/tree/main/apps
+                    description: "ContainerForge GitHub"
+
+    forceConfigFromValues: true
+
+    rbac:
+      main:
+        rules:
+          # customized
+          - apiGroups:
+              - "gateway.networking.k8s.io"
+            resources:
+              - httproutes
+              - gateways
+            verbs:
+              - get
+              - list
+          # carried forward from chart
+          - apiGroups:
+              - ""
+            resources:
+              - namespaces
+              - pods
+              - nodes
+            verbs:
+              - get
+              - list
+          - apiGroups:
+              - extensions
+              - networking.k8s.io
+            resources:
+              - ingresses
+            verbs:
+              - get
+              - list
+          - apiGroups:
+              - traefik.containo.us
+              - traefik.io
+            resources:
+              - ingressroutes
+            verbs:
+              - get
+              - list
+          - apiGroups:
+              - metrics.k8s.io
+            resources:
+              - nodes
+              - pods
+            verbs:
+              - get
+              - list
+          - apiGroups:
+              - apiextensions.k8s.io
+            resources:
+              - customresourcedefinitions/status
+            verbs:
+              - get

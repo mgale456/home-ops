@@ -1,0 +1,106 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: filebrowser
+  namespace: filebrowser
+spec:
+  interval: 15m
+  chart:
+    spec:
+      chart: filebrowser
+      version: 16.1.1
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+      interval: 15m
+  timeout: 20m
+  maxHistory: 3
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  uninstall:
+    keepHistory: false
+  values:
+    image:
+      repository: ghcr.io/gtsteffaniak/filebrowser
+      tag: 2.1.1-stable@sha256:a4b5a66f29307f288f38e418a0bf0ed0bd28b47f0993131339d84de07550022b
+    TZ: ${TZ}
+    credentials:
+      mys3:
+        type: s3
+        url: "https://${S3URL}"
+        bucket: "${S3BUCKETNAME}"
+        accessKey: "${S3APIKEYID}"
+        secretKey: "${S3APIKEY}"
+        encrKey: "${S3KEY}"
+    persistence:
+      config:
+        volsync:
+          - name: b2
+            type: restic
+            cleanupCachePVC: true
+            credentials: mys3
+            dest:
+              enabled: false
+            src:
+              enabled: false
+      database:
+        volsync:
+          - name: b2
+            type: restic
+            cleanupCachePVC: true
+            credentials: mys3
+            dest:
+              enabled: false
+            src:
+              enabled: false
+      data:
+        enabled: true
+        mountPath: /data
+        type: nfs
+        path: /mnt/MainPool/shared
+        server: ${TRUENAS_EXTERNAL_IP}
+
+      cache:
+        enabled: true
+        mountPath: /opt/filebrowsercache
+        type: emptyDir
+        medium: ""
+
+    workload:
+      main:
+        podSpec:
+          containers:
+            main:
+              env:
+                FILEBROWSER_ADMIN_PASSWORD: admin # disable admin password env
+                FILEBROWSER_CONFIG: /config/config.yaml
+
+    filebrowser:
+      server:
+        cacheDir: /opt/filebrowsercache
+        sources:
+          - path: /data/shared
+            name: Shared Files
+            config:
+              defaultEnabled: true
+          - path: /data/Michael
+            name: Michael's Files
+            config:
+              denyByDefault: true
+      auth:
+        methods:
+          password:
+            enabled: false
+          proxy:
+            enabled: true
+            header: "Remote-User"
+            groupsClaim: "Remote-Groups"
+            adminGroup: "lldap_admin"

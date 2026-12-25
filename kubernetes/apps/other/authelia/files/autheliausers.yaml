@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://www.authelia.com/schemas/latest/json-schema/user-database.json
+# generate password hash with:
+# podman run --rm -it authelia/authelia:latest authelia crypto hash generate argon2 -p=1 -i=3 -m=2097152
+# OR
+# docker run --rm -it authelia/authelia:latest authelia crypto hash generate argon2 -p=1 -i=3 -m=2097152
+users:
+    admin:
+        disabled: false
+        displayname: Admin
+        password: $argon2id$v=19$m=2097152,t=3,p=1$KvEWHxMG2eOYnLmHUYWzvw$bMByS7h0f9RNUCnprsLaa/Wf+e2a/4sadyd1yf96iNs
+        email: admin@michaelhome.xyz
+        groups:
+            - lldap_admin
+            - lldap_strict_readonly
+    michael:
+        disabled: false
+        displayname: Michael
+        password: $argon2id$v=19$m=2097152,t=3,p=1$5snLQysOG1DITswOZhaeOw$7NCcfK+MY4PJkKUCzLiC+tadx0/10NT8PE52+ea/JmM
+        email: michael@michaelhome.xyz
+        groups:
+            - lldap_admin
+            - lldap_strict_readonly
+    devin:
+        disabled: false
+        displayname: Devin
+        password: $argon2id$v=19$m=2097152,t=3,p=1$GkUAvhxmRsPhMU+lFwD6VQ$/aXtHZzXT0WVLky3PWHQrHDLZ8jrZ60PtoVDoxEmXl4
+        email: devin@michaelhome.xyz
+        groups:
+            - lldap_strict_readonly
+    connor:
+        disabled: false
+        displayname: Connor
+        password: $argon2id$v=19$m=2097152,t=3,p=1$U4x0QabZS8ihkgVUfcBO4A$SuJktgzoXopaTBEmvOjZLq2JSk17G9en67gn7/sFhNY
+        email: connor@michaelhome.xyz
+        groups:
+            - lldap_strict_readonly
+    mattie:
+        disabled: false
+        displayname: Mattie
+        password: $argon2id$v=19$m=2097152,t=3,p=1$40VWvAF2syeJq7Tw3jS0Fw$OscKA9XvMbYlhnU3C4W1ibBLE5+Us4erre4Bqycww0E
+        email: mattie@michaelhome.xyz
+        groups:
+            - lldap_strict_readonly

@@ -1,0 +1,47 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cloudflareddns
+  namespace: cloudflareddns
+spec:
+  interval: 15m
+  chart:
+    spec:
+      chart: cloudflareddns
+      version: 16.2.4
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+      interval: 15m
+  timeout: 20m
+  maxHistory: 3
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  uninstall:
+    keepHistory: false
+  values:
+    securityContext:
+      container:
+        runAsNonRoot: false
+        readOnlyRootFilesystem: false
+        runAsUser: 0
+        runAsGroup: 0
+    image:
+      repository: ghcr.io/hotio/cloudflareddns
+      pullPolicy: IfNotPresent
+      tag: latest@sha256:69a50a58183ea5747eb70faa086657d985a17bb3299a3815b7ef6e6d731ea7c9
+    TZ: ${TZ}
+    cloudflareddns:
+      api_token: ${DOMAIN_0_CLOUDFLARE_TOKEN}
+      host_zone_record:
+        - domain: ${DOMAIN_0}
+          record: A
+          zone: ${DOMAIN_0}
