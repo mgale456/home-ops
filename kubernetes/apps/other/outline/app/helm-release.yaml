@@ -56,14 +56,16 @@ spec:
     dependencies:
       postgresql:
         operator:
-          mode: recovery
+          #mode: recovery
           backups:
             enabled: true
             credentials: mys3
-          recovery:
-            credentials: mys3
-            pitrTarget:
-              time: 2026-12-24T17:49:00Z
+            revision: "plugin"
+          #recovery:
+          #  credentials: mys3
+          #  pitrTarget:
+          #    time: 2026-12-24T17:49:00Z
+          #    targetImmediate: true
     credentials:
       mys3:
         type: s3
