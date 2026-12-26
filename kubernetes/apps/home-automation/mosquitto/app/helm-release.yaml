@@ -85,10 +85,8 @@ spec:
     persistence:
       data:
         enabled: true
-        mountPath: "/mosquitto/data"
       configinc:
         enabled: true
-        mountPath: "/mosquitto/configinc"
         volsync:
           - name: b2
             type: restic
@@ -98,12 +96,6 @@ spec:
               enabled: true
             src:
               enabled: true
-      mosquitto-config:
-        enabled: true
-        mountPath: "/mosquitto/config/mosquitto.conf"
-        subPath: "mosquitto.conf"
-        type: configmap
-        objectName: config
       varlog: # startup error: Error: Unable to open log file /var/log/mosquitto/mosquitto.log for writing.
         enabled: true
         mountPath: "/var/log/mosquitto"
