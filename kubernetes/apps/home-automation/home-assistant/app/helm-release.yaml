@@ -175,12 +175,15 @@ spec:
             main: {}
             codeserver:
               mountPath: /HomeAssistantConfig
+          rsyncbackup:
+            rsyncbackup:
+              readOnly: true
       venv-cache:
         enabled: true
         mountPath: /mgale/.venv
         targetSelectAll: true
       backups:
-        enabled: true
+        enabled: false
         type: emptyDir
         mountPath: /config/backups
         targetSelector:
