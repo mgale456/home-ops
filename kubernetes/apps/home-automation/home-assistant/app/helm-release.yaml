@@ -171,7 +171,7 @@ spec:
           main:
             main: {}
             codeserver:
-              mountPath: /config/workspace
+              mountPath: /HomeAssistantConfig
       venv-cache:
         enabled: true
         mountPath: /mgale/.venv
@@ -191,7 +191,7 @@ spec:
         enabled: true
         type: nfs
         mountPath: /nas/backups
-        path: /mnt/MainPool/Michael/Backups/HomeAssistant
+        path: /mnt/MainPool/appsnfs/home-assistant
         server: ${TRUENAS_EXTERNAL_IP}
         targetSelector:
           rclonebackup:
