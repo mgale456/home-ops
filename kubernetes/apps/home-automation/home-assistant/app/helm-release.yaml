@@ -109,7 +109,7 @@ spec:
               resources:
                 limits:
                   devic.es/zigbee: 1
-      rcloneBackup:
+      rclonebackup:
         enabled: true
         type: CronJob
         schedule: "*/5 * * * *"          #"0 3 * * *"
@@ -119,14 +119,49 @@ spec:
           nodeSelector: # must be same node to share RWO volumes
             feature.node.kubernetes.io/usb-ff_10c4_ea60.present: "true"
           containers:
-            rcloneBackup:
+            rclonebackup:
               enabled: true
+              primary: true
               imageSelector: rcloneImage
               command: rclone
               args:
                 - copy
                 - source:/config/backups
                 - dest:/nas/backups
+              probes:
+                liveness:
+                  enabled: true
+                  type: exec
+                  command:
+                    - "rclone --version"
+                  spec:
+                    initialDelaySeconds: 10
+                    periodSeconds: 10
+                    timeoutSeconds: 10
+                    failureThreshold: 10
+                    successThreshold: 1
+                readiness:
+                  enabled: true
+                  type: exec
+                  command:
+                    - "rclone --version"
+                  spec:
+                    initialDelaySeconds: 10
+                    periodSeconds: 10
+                    timeoutSeconds: 10
+                    failureThreshold: 10
+                    successThreshold: 10
+                startup:
+                  enabled: true
+                  type: exec
+                  command:
+                    - "rclone --version"
+                  spec:
+                    initialDelaySeconds: 10
+                    periodSeconds: 10
+                    timeoutSeconds: 10
+                    failureThreshold: 10
+                    successThreshold: 1
 
     persistence:
       config:
@@ -149,8 +184,8 @@ spec:
           main:
             main: {}
             codeserver: {}
-          rcloneBackup:
-            rcloneBackup:
+          rclonebackup:
+            rclonebackup:
               readOnly: true
       remoteBackups:
         enabled: true
@@ -159,8 +194,8 @@ spec:
         path: /mnt/MainPool/Michael/Backups/HomeAssistant
         server: ${TRUENAS_EXTERNAL_IP}
         targetSelector:
-          rcloneBackup:
-            rcloneBackup: {}
+          rclonebackup:
+            rclonebackup: {}
 
     securityContext:
       container:
