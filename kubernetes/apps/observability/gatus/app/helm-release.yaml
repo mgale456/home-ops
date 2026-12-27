@@ -62,7 +62,7 @@ spec:
       sqldata:
         enabled: true
         mountPath: /mgale/db
-        storageClass: miroir-local
+        storageClass: openebs-hostpath
     dependencies:
       postgresql:
         enabled: false
