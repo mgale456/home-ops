@@ -123,13 +123,13 @@ spec:
               enabled: true
               primary: true
               imageSelector: rsyncImage
-              #command: rsync
-              args:
-                - -r
-                - --log-file=stdout
-                - -v
-                - /config/backups/
-                - /nas/backups/
+              command: ["bash", "-c", "sleep", "500"]
+              #args:
+              #  - -r
+              #  - --log-file=stdout
+              #  - -v
+              #  - /config/backups/
+              #  - /nas/backups/
               probes:
                 liveness:
                   enabled: true
