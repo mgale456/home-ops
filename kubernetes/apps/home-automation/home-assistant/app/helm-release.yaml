@@ -33,10 +33,10 @@ spec:
       pullPolicy: IfNotPresent
       tag: "2026.12.3"
 
-    rcloneImage:
-      repository: rclone/rclone
+    rsyncImage:
+      repository: ghcr.io/haraldkoch/rsync
       pullPolicy: IfNotPresent
-      tag: 1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134
+      tag: 3.5.2@sha256:a618d225594c4613829e7cb29b1523b2bf79ba54657919993449bb1065a4eab4
     service:
       main:
         type: LoadBalancer
@@ -109,7 +109,7 @@ spec:
               resources:
                 limits:
                   devic.es/zigbee: 1
-      rclonebackup:
+      rsyncbackup:
         enabled: true
         type: CronJob
         schedule: "*/5 * * * *"          #"0 3 * * *"
@@ -119,21 +119,21 @@ spec:
           nodeSelector: # must be same node to share RWO volumes
             feature.node.kubernetes.io/usb-ff_10c4_ea60.present: "true"
           containers:
-            rclonebackup:
+            rsyncbackup:
               enabled: true
               primary: true
-              imageSelector: rcloneImage
-              command: rclone
+              imageSelector: rsyncImage
+              command: rsync
               args:
-                - copy
-                - source:/config/backups
-                - dest:/nas/backups
+                - -r
+                - /config/backups/
+                - /nas/backups/
               probes:
                 liveness:
                   enabled: true
                   type: exec
                   command:
-                    - "rclone --version"
+                    - "rsync --version"
                   spec:
                     initialDelaySeconds: 10
                     periodSeconds: 10
@@ -144,7 +144,7 @@ spec:
                   enabled: true
                   type: exec
                   command:
-                    - "rclone --version"
+                    - "rsync --version"
                   spec:
                     initialDelaySeconds: 10
                     periodSeconds: 10
@@ -155,7 +155,7 @@ spec:
                   enabled: true
                   type: exec
                   command:
-                    - "rclone --version"
+                    - "rsync --version"
                   spec:
                     initialDelaySeconds: 10
                     periodSeconds: 10
@@ -184,8 +184,8 @@ spec:
           main:
             main: {}
             codeserver: {}
-          rclonebackup:
-            rclonebackup:
+          rsyncbackup:
+            rsyncbackup:
               readOnly: true
       remote-backups:
         enabled: true
@@ -194,8 +194,8 @@ spec:
         path: /mnt/MainPool/appsnfs/home-assistant
         server: ${TRUENAS_EXTERNAL_IP}
         targetSelector:
-          rclonebackup:
-            rclonebackup: {}
+          rsyncbackup:
+            rsyncbackup: {}
 
     securityContext:
       container:
