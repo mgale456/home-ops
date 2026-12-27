@@ -32,6 +32,11 @@ spec:
       repository: ghcr.io/home-operations/home-assistant
       pullPolicy: IfNotPresent
       tag: "2026.12.3"
+
+    rcloneImage:
+      repository: rclone/rclone
+      pullPolicy: IfNotPresent
+      tag: 1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134
     service:
       main:
         type: LoadBalancer
@@ -104,6 +109,25 @@ spec:
               resources:
                 limits:
                   devic.es/zigbee: 1
+      rcloneBackup:
+        enabled: true
+        type: CronJob
+        schedule: "*/5 * * * *"          #"0 3 * * *"
+        timezone: ${TZ}
+        concurrencyPolicy: Forbid
+        podSpec:
+          nodeSelector: # must be same node to share RWO volumes
+            feature.node.kubernetes.io/usb-ff_10c4_ea60.present: "true"
+          containers:
+            rcloneBackup:
+              enabled: true
+              imageSelector: rcloneImage
+              command: rclone
+              args:
+                - copy
+                - source:/config/backups
+                - dest:/nas/backups
+
     persistence:
       config:
         enabled: true
@@ -118,11 +142,25 @@ spec:
         mountPath: /mgale/.venv
         targetSelectAll: true
       backups:
-        enabled: false
-        type: nfs
+        enabled: true
+        type: emptyDir
         mountPath: /config/backups
+        targetSelector:
+          main:
+            main: {}
+            codeserver: {}
+          rcloneBackup:
+            rcloneBackup:
+              readOnly: true
+      remoteBackups:
+        enabled: true
+        type: nfs
+        mountPath: /nas/backups
         path: /mnt/MainPool/Michael/Backups/HomeAssistant
         server: ${TRUENAS_EXTERNAL_IP}
+        targetSelector:
+          rcloneBackup:
+            rcloneBackup: {}
 
     securityContext:
       container:
