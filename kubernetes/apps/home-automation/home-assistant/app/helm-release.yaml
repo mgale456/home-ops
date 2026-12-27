@@ -123,7 +123,10 @@ spec:
               enabled: true
               primary: true
               imageSelector: rsyncImage
-              command: ["bash", "-c", "sleep", "500s"]
+              command: ["bash", "-c"]
+              args:
+                - "sleep"
+                - "500s"
               #args:
               #  - -r
               #  - --log-file=stdout
