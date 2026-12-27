@@ -123,9 +123,11 @@ spec:
               enabled: true
               primary: true
               imageSelector: rsyncImage
-              command: rsync
+              #command: rsync
               args:
                 - -r
+                - --log-file=stdout
+                - -v
                 - /config/backups/
                 - /nas/backups/
               probes:
