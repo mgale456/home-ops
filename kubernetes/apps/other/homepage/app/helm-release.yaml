@@ -168,7 +168,6 @@ spec:
                     - abbr: GH
                       href: https://github.com/mgale456/home-ops
                       icon: https://github.githubassets.com/favicons/favicon-dark.svg
-                      https://github.com/mgale456/home-ops
                 - Old Cluster Repo:
                     - abbr: GH
                       href: https://github.com/mgale456/ClusterTesting
