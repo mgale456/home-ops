@@ -87,6 +87,7 @@ spec:
         enabled: true
       configinc:
         enabled: true
+        mountPath: "/mosquitto/configinc"
         volsync:
           - name: b2
             type: restic
