@@ -7,7 +7,6 @@ resources:
   - homepage/ks.yaml
   - homepage-external/ks.yaml
   - konflate/ks.yaml
-  - librespeed/ks.yaml
   - openspeedtest/ks.yaml
   - outline/ks.yaml
   - reubah/ks.yaml
