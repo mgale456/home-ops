@@ -4,7 +4,6 @@ resources:
   - esphome/ks.yaml
   #- firefox/ks.yaml
   #- frigate/ks.yaml
-  - hass-external-service/ks.yaml
   - home-assistant/ks.yaml
   - mosquitto/ks.yaml
   - music-assistant/ks.yaml
