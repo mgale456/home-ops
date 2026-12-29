@@ -112,7 +112,7 @@ spec:
       rsyncbackup:  #I'm doing it this way so that the home assistant container is not dependent on the NFS server being active. And these backupds are highly portable unlike volsync
         enabled: true
         type: CronJob
-        schedule: "*/5 * * * *"          #"0 3 * * *"
+        schedule: "0 6 * * *" # Daily at 6am
         timezone: ${TZ}
         concurrencyPolicy: Forbid
         podSpec:
