@@ -4,3 +4,4 @@ resources:
   - continuwuity/ks.yaml
   - livekit/ks.yaml
   - stunner/ks.yaml
+  - stunner/kssecond.yaml
