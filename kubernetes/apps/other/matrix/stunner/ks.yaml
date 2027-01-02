@@ -5,7 +5,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 10m
-  path: clusters/main/kubernetes/apps/stunner/app
+  path: kubernetes/apps/other/matrix/stunner/app
   prune: true
   sourceRef:
     kind: GitRepository
