@@ -9,7 +9,7 @@ metadata:
 spec:
   parentRefs:
     - name: envoy-external
-      namespace: envoy
+      namespace: envoy-gateway
       sectionName: https
   hostnames:
     - "matrix.${INGRESS_URL}"
@@ -29,7 +29,7 @@ metadata:
 spec:
   parentRefs:
     - name: envoy-external
-      namespace: envoy
+      namespace: envoy-gateway
       sectionName: https
   hostnames:
     - "matrix-fed.${INGRESS_URL}"
@@ -50,7 +50,7 @@ metadata:
 spec:
   parentRefs:
     - name: envoy-external
-      namespace: envoy
+      namespace: envoy-gateway
       sectionName: https
   hostnames:
     - "${INGRESS_URL}"
