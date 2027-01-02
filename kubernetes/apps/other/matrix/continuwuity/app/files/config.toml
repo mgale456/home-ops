@@ -1,0 +1,53 @@
+[global]
+
+server_name =  "${INGRESS_URL}"
+address = "0.0.0.0"
+port = 8080
+
+database_path = "/data/db"
+database_backup_path = "/backups"
+database_backups_to_keep = 3
+
+allow_encryption = true
+
+allow_federation = true
+allow_registration = true
+suspend_on_register = false
+
+allow_legacy_media = false
+
+new_user_displayname_suffix = ""
+
+query_trusted_key_servers_first = false # NOTE: this is because continuwuity only supports Synapse as trusted key servers
+query_trusted_key_servers_first_on_join = false
+forbidden_remote_server_names = ["matrix.org"]
+forbidden_remote_room_directory_server_names = ["matrix.org"]
+url_preview_domain_explicit_denylist = ["matrix.org"]
+allow_announcements_check = true
+#registration_token = "${CONTINUWUITY_REGISTRATION_TOKEN}"
+
+
+# TURN URIs that clients should connect to
+turn_uris = [
+    "turn:turn.${INGRESS_URL}:3478?transport=udp",
+    "turns:turn.${INGRESS_URL}:5349?transport=tcp"
+]
+# Shared secret for generating credentials (must match coturn's static-auth-secret)
+turn_secret = "${LK_TURN_SECRET}"
+# TTL for generated credentials in seconds (default: 86400 = 24 hours)
+turn_ttl = 43200
+
+
+
+[global.well_known]
+client = "https://matrix.${INGRESS_URL}"
+server = "matrix-fed.${INGRESS_URL}:443"
+#rtc_focus_server_urls = [
+#    { type = "livekit", livekit_service_url = "https://livekit.${INGRESS_URL}" },
+#]
+
+
+[global.matrix_rtc]
+foci = [
+    { type = "livekit", livekit_service_url = "https://livekit.${INGRESS_URL}" },
+]

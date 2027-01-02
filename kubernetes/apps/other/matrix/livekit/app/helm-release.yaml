@@ -1,0 +1,173 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: livekit
+  namespace: livekit
+spec:
+  interval: 15m
+  chart:
+    spec:
+      chart: app-template
+      version: 22.2.0
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+      interval: 15m
+  timeout: 20m
+  maxHistory: 3
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  uninstall:
+    keepHistory: false
+  values:
+    TZ: ${TZ}
+    podOptions:
+      hostUsers: true
+    image:
+      repository: livekit/livekit-server
+      tag: v1.14.1@sha256:d5156d09b1053fd51a11d4cb568031185813044ea6a93a19363705fa270b1b3c
+    jwt-image:
+      repository: ghcr.io/element-hq/lk-jwt-service
+      tag: 0.10.1@sha256:52f52d95aa999f225dc38bd69ac521a73cda7379388b9f80acba5961fa6e94c9
+    workload:
+      main:
+        enabled: true
+        primary: true
+        type: Deployment
+        replicas: 1
+        podSpec:
+          terminationGracePeriodSeconds: 1800 # 5 hours if folks are using it
+          containers:
+            main:
+              #args: "--config /etc/livekit.yaml"
+              enabled: true
+              primary: true
+              env:
+                LIVEKIT_CONFIG: |
+                  {{- .Values.livekit | toYaml }}
+      jwt:
+        enabled: true
+        type: Deployment
+        replicas: 1
+        podSpec:
+          containers:
+            jwt:
+              enabled: true
+              primary: true
+              imageSelector: jwt-image
+              env:
+                #LIVEKIT_JWT_BIND: 8081
+                LIVEKIT_URL: wss://livekit.${INGRESS_URL}
+                LIVEKIT_KEY: ${LK_MATRIX_KEY}
+                LIVEKIT_SECRET: ${LK_MATRIX_SECRET}
+                LIVEKIT_FULL_ACCESS_HOMESERVERS: "matrix.${INGRESS_URL},${INGRESS_URL}"
+                #LIVEKIT_HS_SERVER_NAME: ${INGRESS_URL}
+              probes:
+                liveness: &probes
+                  enabled: true
+                  type: http
+                  port: 8080
+                  path: /healthz
+                readiness: *probes
+                startup: *probes
+
+    service:
+      main:
+        enabled: true
+        targetSelector: main
+        ports:
+          main:
+            enabled: true
+            protocol: tcp
+            port: 80
+            targetPort: 7880
+          rtc-tcp:
+            enabled: true
+            protocol: tcp
+            port: 7881
+      metrics:
+        enabled: true
+        targetSelector: main
+        ports:
+          metrics:
+            enabled: true
+            port: 6789
+      jwt:
+        enabled: true
+        targetSelector: jwt
+        ports:
+          jwt:
+            enabled: true
+            protocol: http
+            port: 8080
+    persistence:
+      config-vol:
+        enabled: true
+        type: configmap
+        mountPath: /etc/livekit.yaml
+        subPath: livekit.yaml
+        readOnly: true
+        objectName: config-map
+    configmap:
+      config-map:
+        enabled: true
+        data:
+          livekit.yaml: |
+            {{- .Values.livekit | toYaml | nindent 2 }}
+
+    metrics:
+      metrics:
+        enabled: true
+        primary: true
+        # options: servicemonitor, podmonitor
+        type: "servicemonitor"
+        # defaults to selectorLabels
+        selector:
+          matchLabels:
+            app.kubernetes.io/instance: livekit
+            app.kubernetes.io/name: app-template
+            service.name: metrics
+        endpoints:
+          - port: metrics
+            interval: 5s
+            scrapeTimeout: 5s
+            path: /metrics
+    livekit:
+      port: 7880
+      bind_addresses:
+        - ""
+      rtc:
+        tcp_port: 7881
+        port_range_start: 50100    #  no service needed here, since this is pod to pod communication from Stunner
+        port_range_end: 50200
+        use_external_ip: false
+        enable_loopback_candidate: false
+        turn_servers:
+#          - host: turn.${INGRESS_URL}
+#            port: 3478
+#            protocol: tcp
+#            secret: "${LK_TURN_SECRET}"
+          - host: turn.${INGRESS_URL}
+            port: 5349
+            protocol: tls # Only if you've set up TLS in your coturn
+            secret: "${LK_TURN_SECRET}"
+          - host: turn.${INGRESS_URL}
+            port: 3478
+            protocol: udp
+            secret: "${LK_TURN_SECRET}"
+      room:
+        auto_create: false
+      turn:
+        enabled: false
+      prometheus:
+        port: 6789
+      keys:
+        ${LK_MATRIX_KEY}: "${LK_MATRIX_SECRET}"
